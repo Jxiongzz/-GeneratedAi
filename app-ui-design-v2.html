@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>显化应用 - UI设计方案 V2</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* 主色调 */
+            --color-primary: #FFD700;
+            --color-primary-light: #FFE44D;
+            --color-primary-dark: #E6C200;
+            --color-secondary: #FFA500;
+            --color-secondary-light: #FFB733;
+            
+            /* 文本颜色 */
+            --color-text-primary: #212121;
+            --color-text-secondary: #616161;
+            --color-text-tertiary: #9E9E9E;
+            --color-text-inverse: #FFFFFF;
+            
+            /* 背景颜色 */
+            --color-bg-primary: #FFFFFF;
+            --color-bg-secondary: #FFFBF0;
+            
+            /* 状态颜色 */
+            --color-success: #4CAF50;
+            --color-error: #F44336;
+            
+            /* 灰度 */
+            --color-gray-100: #F5F5F5;
+            --color-gray-300: #E0E0E0;
+            --color-gray-500: #9E9E9E;
+            
+            /* 边框 */
+            --color-border-light: #E0E0E0;
+            
+            /* 3D玻璃风格阴影 */
+            --shadow-glass: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+            --shadow-3d: 0 10px 30px rgba(0,0,0,0.15), 0 1px 8px rgba(0,0,0,0.1);
+            --shadow-card: 0 4px 20px rgba(255, 215, 0, 0.2);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: linear-gradient(135deg, #FFF8E1 0%, #FFFBF0 50%, #FFE4B5 100%);
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--color-text-primary);
+            margin-bottom: 40px;
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        #screensContainer {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 40px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 1400px) {
+            #screensContainer {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 1000px) {
+            #screensContainer {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            #screensContainer {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .phone {
+            width: 375px;
+            height: 812px;
+            border: 1px solid #333;
+            border-radius: 40px;
+            overflow: hidden;
+            background: white;
+            box-shadow: var(--shadow-3d);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 弥散背景 */
+        .diffuse-bg {
+            position: relative;
+            background: linear-gradient(135deg, #FFF8E1 0%, #FFFBF0 100%);
+        }
+
+        .diffuse-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(255, 215, 0, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(255, 165, 0, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(255, 228, 77, 0.2) 0%, transparent 70%);
+            filter: blur(60px);
+            z-index: 0;
+        }
+
+        .diffuse-bg::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* 3D玻璃卡片 */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 20px;
+            box-shadow: var(--shadow-glass);
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(31, 38, 135, 0.2);
+        }
+
+        .glass-card:hover::before {
+            left: 100%;
+        }
+
+        /* 3D按钮 */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            color: var(--color-text-primary);
+            border: none;
+            padding: 16px 32px;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(255, 215, 0, 0.4), inset 0 1px 0 rgba(255,255,255,0.4);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, transparent 0%, rgba(255,255,255,0.2) 50%, transparent 100%);
+            transform: translateX(-100%);
+            transition: transform 0.6s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(255, 215, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.5);
+        }
+
+        .btn-primary:hover::before {
+            transform: translateX(100%);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+            box-shadow: 0 4px 12px rgba(255, 215, 0, 0.3);
+        }
+
+        /* SVG图标系统 */
+        .icon {
+            width: 24px;
+            height: 24px;
+            fill: currentColor;
+        }
+
+        .icon-lg {
+            width: 32px;
+            height: 32px;
+            fill: currentColor;
+        }
+
+        /* Page Content Wrapper */
+        .page-content {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* TabBar */
+        .tabbar {
+            position: relative;
+            height: 70px;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 215, 0, 0.2);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 0 20px;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+            z-index: 100;
+            flex-shrink: 0;
+        }
+
+        .tab-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: var(--color-text-tertiary);
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .tab-item.active {
+            color: var(--color-primary-dark);
+        }
+
+        .tab-item.active .icon {
+            transform: scale(1.1);
+        }
+
+        /* 浮动创作按钮 - 带动画 */
+        .fab {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 24px rgba(255, 165, 0, 0.5);
+            cursor: pointer;
+            z-index: 99;
+            animation: fabPulse 2s ease-in-out infinite;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .fab:hover {
+            transform: scale(1.1) rotate(90deg);
+            box-shadow: 0 12px 32px rgba(255, 165, 0, 0.6);
+        }
+
+        .fab .icon {
+            color: white;
+            width: 32px;
+            height: 32px;
+        }
+
+        @keyframes fabPulse {
+            0%, 100% {
+                box-shadow: 0 8px 24px rgba(255, 165, 0, 0.5);
+            }
+            50% {
+                box-shadow: 0 8px 24px rgba(255, 165, 0, 0.5), 0 0 0 10px rgba(255, 165, 0, 0.1), 0 0 0 20px rgba(255, 165, 0, 0.05);
+            }
+        }
+
+        /* 进度圈动画 */
+        @keyframes progressRotate {
+            0% {
+                transform: rotate(0deg);
+                stroke-dashoffset: 251.2;
+            }
+            50% {
+                stroke-dashoffset: 62.8;
+            }
+            100% {
+                transform: rotate(360deg);
+                stroke-dashoffset: 251.2;
+            }
+        }
+
+        .progress-circle {
+            animation: progressRotate 2s ease-in-out infinite;
+        }
+
+        /* 3D卡片网格 */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .card-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        /* 图片卡片 */
+        .image-card {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            aspect-ratio: 1;
+            box-shadow: var(--shadow-card);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .image-card:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 8px 28px rgba(255, 215, 0, 0.3);
+        }
+
+        .image-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* 输入框 */
+        .input-field {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 16px;
+            font-size: 15px;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 0 0 4px rgba(255, 215, 0, 0.1);
+        }
+
+        .input-field::placeholder {
+            color: var(--color-text-tertiary);
+        }
+
+        /* 数字选择器 */
+        .number-selector {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: rgba(255, 255, 255, 0.6);
+            padding: 12px 20px;
+            border-radius: 16px;
+            border: 2px solid rgba(255, 215, 0, 0.2);
+        }
+
+        .number-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, var(--color-primary-light), var(--color-secondary-light));
+            color: var(--color-text-primary);
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(255, 215, 0, 0.3);
+        }
+
+        .number-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(255, 215, 0, 0.4);
+        }
+
+        .number-btn:active {
+            transform: scale(0.95);
+        }
+
+        .number-display {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--color-text-primary);
+            min-width: 40px;
+            text-align: center;
+        }
+
+        /* 速度选择器 */
+        .speed-selector {
+            display: flex;
+            gap: 12px;
+        }
+
+        .speed-option {
+            flex: 1;
+            padding: 16px;
+            border-radius: 16px;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            background: rgba(255, 255, 255, 0.6);
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .speed-option.selected {
+            border-color: var(--color-primary);
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 165, 0, 0.2));
+            box-shadow: 0 4px 16px rgba(255, 215, 0, 0.3);
+        }
+
+        .speed-option:hover {
+            transform: translateY(-2px);
+        }
+
+        /* 标签页切换 */
+        .tab-switch {
+            display: flex;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 16px;
+            padding: 4px;
+            gap: 4px;
+        }
+
+        .tab-switch-item {
+            flex: 1;
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .tab-switch-item.active {
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            color: var(--color-text-primary);
+            box-shadow: 0 4px 12px rgba(255, 215, 0, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <h1>显化应用 - UI设计方案</h1>
+
+    <!-- SVG图标定义 -->
+    <svg style="display: none;">
+        <defs>
+            <symbol id="icon-home" viewBox="0 0 24 24">
+                <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+            </symbol>
+            <symbol id="icon-image" viewBox="0 0 24 24">
+                <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
+            </symbol>
+            <symbol id="icon-user" viewBox="0 0 24 24">
+                <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+            </symbol>
+            <symbol id="icon-add" viewBox="0 0 24 24">
+                <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+            </symbol>
+            <symbol id="icon-star" viewBox="0 0 24 24">
+                <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+            </symbol>
+            <symbol id="icon-settings" viewBox="0 0 24 24">
+                <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+            </symbol>
+            <symbol id="icon-coin" viewBox="0 0 24 24">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.31-8.86c-1.77-.45-2.34-.94-2.34-1.67 0-.84.79-1.43 2.1-1.43 1.38 0 1.9.66 1.94 1.64h1.71c-.05-1.34-.87-2.57-2.49-2.97V5H10.9v1.69c-1.51.32-2.72 1.3-2.72 2.81 0 1.79 1.49 2.69 3.66 3.21 1.95.46 2.34 1.15 2.34 1.87 0 .53-.39 1.39-2.1 1.39-1.6 0-2.23-.72-2.32-1.64H8.04c.1 1.7 1.36 2.66 2.86 2.97V19h2.34v-1.67c1.52-.29 2.72-1.16 2.73-2.77-.01-2.2-1.9-2.96-3.66-3.42z"/>
+            </symbol>
+            <symbol id="icon-check" viewBox="0 0 24 24">
+                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+            </symbol>
+            <symbol id="icon-copy" viewBox="0 0 24 24">
+                <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
+            </symbol>
+            <symbol id="icon-back" viewBox="0 0 24 24">
+                <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+            </symbol>
+        </defs>
+    </svg>
+
+    <div id="screensContainer"></div>
+
+    <script>
+        const screens = [
+            {
+                name: 'Login Page',
+                content: `
+                    <div class="diffuse-bg" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px;">
+                        <div style="position: relative; z-index: 2; text-align: center; width: 100%;">
+                            <div style="width: 120px; height: 120px; margin: 0 auto 30px; background: linear-gradient(135deg, var(--color-primary), var(--color-secondary)); border-radius: 30px; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-3d);">
+                                <svg class="icon" style="width: 64px; height: 64px; color: white;"><use href="#icon-star"/></svg>
+                            </div>
+
+                            <h1 style="font-size: 32px; font-weight: 700; color: var(--color-text-primary); margin-bottom: 12px;">Manifest App</h1>
+                            <p style="font-size: 16px; color: var(--color-text-secondary); margin-bottom: 60px;">Turn Your Ideas Into Reality</p>
+
+                            <button class="btn-primary" style="width: 100%; max-width: 280px; padding: 18px;">
+                                Quick Login
+                            </button>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                name: 'Agreement Popup',
+                content: `
+                    <div class="diffuse-bg" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px; position: relative;">
+                        <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1;"></div>
+
+                        <div class="glass-card" style="position: relative; z-index: 2; max-width: 320px; padding: 30px;">
+                            <h3 style="font-size: 20px; font-weight: 600; color: var(--color-text-primary); margin-bottom: 20px; text-align: center;">User Agreement</h3>
+
+                            <div style="max-height: 300px; overflow-y: auto; margin-bottom: 24px; padding: 16px; background: rgba(255,255,255,0.5); border-radius: 12px;">
+                                <p style="font-size: 14px; line-height: 1.8; color: var(--color-text-secondary); margin-bottom: 12px;">
+                                    Welcome to Manifest App! Please read the following agreement carefully before using:
+                                </p>
+                                <p style="font-size: 14px; line-height: 1.8; color: var(--color-text-secondary); margin-bottom: 12px;">
+                                    1. We respect and protect user privacy
+                                </p>
+                                <p style="font-size: 14px; line-height: 1.8; color: var(--color-text-secondary); margin-bottom: 12px;">
+                                    2. User-created content belongs to users
+                                </p>
+                                <p style="font-size: 14px; line-height: 1.8; color: var(--color-text-secondary); margin-bottom: 12px;">
+                                    3. Illegal content is prohibited
+                                </p>
+                                <p style="font-size: 14px; line-height: 1.8; color: var(--color-text-secondary);">
+                                    4. We continuously improve service experience
+                                </p>
+                            </div>
+
+                            <div style="display: flex; gap: 12px;">
+                                <button style="flex: 1; padding: 14px; border: 2px solid var(--color-border-light); background: white; border-radius: 12px; font-size: 15px; color: var(--color-text-secondary); cursor: pointer; transition: all 0.3s;">
+                                    Decline
+                                </button>
+                                <button class="btn-primary" style="flex: 1; padding: 14px; font-size: 15px;">
+                                    Agree & Continue
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                name: 'Home Page',
+                content: `
+                    <div class="page-content diffuse-bg">
+                        <!-- Top Welcome -->
+                        <div style="padding: 40px 20px 20px; position: relative; z-index: 2;">
+                            <h2 style="font-size: 28px; font-weight: 700; color: var(--color-text-primary); margin-bottom: 8px;">Hello, Creator</h2>
+                            <p style="font-size: 15px; color: var(--color-text-secondary);">Start your creative journey</p>
+                        </div>
+
+                        <!-- Tutorial Steps -->
+                        <div style="padding: 0 20px 24px; position: relative; z-index: 2;">
+                            <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 16px; color: var(--color-text-primary);">Creation Steps</h3>
+                            <div style="display: flex; flex-direction: column; gap: 12px;">
+                                <div class="glass-card" style="padding: 16px; display: flex; align-items: center; gap: 16px;">
+                                    <div style="width: 48px; height: 48px; background: linear-gradient(135deg, var(--color-primary), var(--color-secondary)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; color: white; flex-shrink: 0;">1</div>
+                                    <div>
+                                        <h4 style="font-size: 16px; font-weight: 600; color: var(--color-text-primary); margin-bottom: 4px;">Enter Your Inspiration</h4>
+                                        <p style="font-size: 13px; color: var(--color-text-secondary);">Describe what you want to create</p>
+                                    </div>
+                                </div>
+
+                                <div class="glass-card" style="padding: 16px; display: flex; align-items: center; gap: 16px;">
+                                    <div style="width: 48px; height: 48px; background: linear-gradient(135deg, var(--color-primary), var(--color-secondary)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; color: white; flex-shrink: 0;">2</div>
+                                    <div>
+                                        <h4 style="font-size: 16px; font-weight: 600; color: var(--color-text-primary); margin-bottom: 4px;">Choose Parameters</h4>
+                                        <p style="font-size: 13px; color: var(--color-text-secondary);">Set quantity and generation speed</p>
+                                    </div>
+                                </div>
+
+                                <div class="glass-card" style="padding: 16px; display: flex; align-items: center; gap: 16px;">
+                                    <div style="width: 48px; height: 48px; background: linear-gradient(135deg, var(--color-primary), var(--color-secondary)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; color: white; flex-shrink: 0;">3</div>
+                                    <div>
+                                        <h4 style="font-size: 16px; font-weight: 600; color: var(--color-text-primary); margin-bottom: 4px;">Wait for AI Generation</h4>
+                                        <p style="font-size: 13px; color: var(--color-text-secondary);">AI will create beautiful images for you</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Example Images -->
+                        <div style="padding: 0 20px 24px; position: relative; z-index: 2;">
+                            <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 16px; color: var(--color-text-primary);">Creation Examples</h3>
+                            <div class="card-grid">
+                                <div class="image-card">
+                                    <img src="https://images.unsplash.com/photo-1579546929518-9e396f3cc809?w=400" alt="Example 1">
+                                </div>
+                                <div class="image-card">
+                                    <img src="https://images.unsplash.com/photo-1557672172-298e090bd0f1?w=400" alt="Example 2">
+                                </div>
+                                <div class="image-card">
+                                    <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400" alt="Example 3">
+                                </div>
+                                <div class="image-card">
+                                    <img src="https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?w=400" alt="Example 4">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Floating Action Button -->
+                        <div class="fab">
+                            <svg class="icon"><use href="#icon-add"/></svg>
+                        </div>
+                    </div>
+
+                    <!-- TabBar -->
+                    <div class="tabbar">
+                        <div class="tab-item active">
+                            <svg class="icon"><use href="#icon-home"/></svg>
+                            <span>Home</span>
+                        </div>
+                        <div class="tab-item">
+                            <svg class="icon"><use href="#icon-star"/></svg>
+                            <span>Create</span>
+                        </div>
+                        <div class="tab-item">
+                            <svg class="icon"><use href="#icon-image"/></svg>
+                            <span>Gallery</span>
+                        </div>
+                        <div class="tab-item">
+                            <svg class="icon"><use href="#icon-user"/></svg>
+                            <span>Profile</span>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                name: 'Creation Page',
+                content: `
+                    <div class="diffuse-bg" style="height: 100%; overflow-y: auto;">
+                        <!-- Top Navigation -->
+                        <div style="padding: 40px 20px 20px; display: flex; align-items: center; gap: 16px; position: relative; z-index: 2;">
+                            <svg class="icon" style="color: var(--color-text-primary); cursor: pointer;"><use href="#icon-back"/></svg>
+                            <h2 style="font-size: 20px; font-weight: 700; color: var(--color-text-primary);">Start Creating</h2>
+                        </div>
+
+                        <!-- Inspiration Input -->
+                        <div style="padding: 0 20px 24px; position: relative; z-index: 2;">
+                            <label style="display: block; font-size: 16px; font-weight: 600; color: var(--color-text-primary); margin-bottom: 12px;">Your Inspiration</label>
+                            <textarea class="input-field" style="min-height: 140px; resize: vertical;" placeholder="Describe what you want to create, e.g.: A cute orange cat napping in the sunlight..."></textarea>
+                            <p style="font-size: 13px; color: var(--color-text-tertiary); margin-top: 8px;">💡 Tip: More details lead to better results</p>
+                        </div>
+
+                        <!-- Image Quantity -->
+                        <div style="padding: 0 20px 24px; position: relative; z-index: 2;">
+                            <label style="display: block; font-size: 16px; font-weight: 600; color: var(--color-text-primary); margin-bottom: 12px;">Number of Images</label>
+                            <div class="number-selector">
+                                <button class="number-btn">-</button>
+                                <div class="number-display">1</div>
+                                <button class="number-btn">+</button>
+                                <span style="font-size: 14px; color: var(--color-text-secondary); margin-left: auto;">Max 4</span>
+                            </div>
+                        </div>
+
+                        <!-- Generation Speed -->
+                        <div style="padding: 0 20px 24px; position: relative; z-index: 2;">
+                            <label style="display: block; font-size: 16px; font-weight: 600; color: var(--color-text-primary); margin-bottom: 12px;">Generation Speed</label>
+                            <div class="speed-selector">
+                                <div class="speed-option selected">
+                                    <div style="font-size: 16px; font-weight: 600; color: var(--color-text-primary); margin-bottom: 8px;">Slow</div>
+                                    <div style="font-size: 13px; color: var(--color-text-secondary); margin-bottom: 4px;">~3-5 minutes</div>
+                                    <div style="font-size: 15px; font-weight: 600; color: var(--color-success);">Free</div>
+                                </div>
+                                <div class="speed-option">
+                                    <div style="font-size: 16px; font-weight: 600; color: var(--color-text-primary); margin-bottom: 8px;">Fast</div>
+                                    <div style="font-size: 13px; color: var(--color-text-secondary); margin-bottom: 4px;">~30 seconds</div>
+                                    <div style="font-size: 15px; font-weight: 600; color: var(--color-primary-dark);">+20 coins/img</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Cost Preview -->
+                        <div style="padding: 0 20px 24px; position: relative; z-index: 2;">
+                            <div class="glass-card" style="padding: 20px; background: linear-gradient(135deg, rgba(255,215,0,0.15), rgba(255,165,0,0.15));">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                                    <span style="font-size: 15px; color: var(--color-text-secondary);">Base Cost (1 image)</span>
+                                    <span style="font-size: 16px; font-weight: 600; color: var(--color-text-primary);">20 coins</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                                    <span style="font-size: 15px; color: var(--color-text-secondary);">Fast Bonus</span>
+                                    <span style="font-size: 16px; font-weight: 600; color: var(--color-text-primary);">0 coins</span>
+                                </div>
+                                <div style="height: 1px; background: rgba(0,0,0,0.1); margin: 12px 0;"></div>
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span style="font-size: 16px; font-weight: 600; color: var(--color-text-primary);">Total</span>
+                                    <span style="font-size: 20px; font-weight: 700; color: var(--color-primary-dark); display: flex; align-items: center; gap: 6px;">
+                                        <svg class="icon" style="color: var(--color-primary-dark);"><use href="#icon-coin"/></svg>
+                                        20
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Start Creating Button -->
+                        <div style="padding: 0 20px 40px; position: relative; z-index: 2;">
+                            <button class="btn-primary" style="width: 100%; padding: 18px; font-size: 17px;">
+                                Start Creating
+                            </button>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                name: 'Scene Combination',
+                content: `
+                    <div style="height: 100%; display: flex; flex-direction: column; position: relative;">
+                        <!-- Scrollable Content -->
+                        <div class="page-content diffuse-bg">
+                            <!-- Top Navigation -->
+                            <div style="padding: 40px 20px 20px; position: relative; z-index: 2;">
+                                <h2 style="font-size: 20px; font-weight: 700; color: var(--color-text-primary);">Scene Combination</h2>
+                            </div>
+
+                            <!-- Main Content -->
+                            <div style="padding: 0 20px 40px; position: relative; z-index: 2;">
+                                <!-- Scene Combination Card -->
+                                <div class="glass-card" style="padding: 24px; margin-bottom: 24px; background: linear-gradient(135deg, rgba(255,215,0,0.1), rgba(255,165,0,0.05));">
+                                    <h3 style="font-size: 20px; font-weight: 700; color: var(--color-text-primary); margin-bottom: 8px; text-align: center;">Scene Combination</h3>
+                                    <p style="font-size: 14px; color: var(--color-text-secondary); text-align: center; margin-bottom: 20px;">Select at least 2 scenes to create</p>
+
+                                    <!-- Selected Count -->
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                                        <span style="font-size: 15px; font-weight: 500; color: var(--color-text-primary);">Selected</span>
+                                        <span style="font-size: 18px; font-weight: 700; color: var(--color-primary-dark);">2/8</span>
+                                    </div>
+
+                                    <!-- Selected Tags -->
+                                    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px;">
+                                        <div style="padding: 8px 16px; background: linear-gradient(135deg, var(--color-primary), var(--color-secondary)); border-radius: 20px; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; color: white;">
+                                            ☀️ Sunset
+                                        </div>
+                                        <div style="padding: 8px 16px; background: linear-gradient(135deg, var(--color-primary), var(--color-secondary)); border-radius: 20px; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; color: white;">
+                                            ⛰️ Mountain
+                                        </div>
+                                    </div>
+
+                                    <h4 style="font-size: 16px; font-weight: 600; color: var(--color-text-primary); margin-bottom: 16px;">Select Scenes</h4>
+
+                                    <!-- Scene Grid -->
+                                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
+                                        <!-- Sunset - Selected -->
+                                        <div class="glass-card" style="padding: 16px; cursor: pointer; border: 2px solid var(--color-primary); background: linear-gradient(135deg, rgba(255,215,0,0.15), rgba(255,165,0,0.1));">
+                                            <div style="width: 100%; aspect-ratio: 1; background: linear-gradient(135deg, #FF6B6B, #FFD93D); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 36px; margin-bottom: 12px;">
+                                                🌅
+                                            </div>
+                                            <div style="font-size: 15px; font-weight: 600; color: var(--color-text-primary); text-align: center;">Sunset</div>
+                                        </div>
+
+                                        <!-- Mountain - Selected -->
+                                        <div class="glass-card" style="padding: 16px; cursor: pointer; border: 2px solid var(--color-primary); background: linear-gradient(135deg, rgba(255,215,0,0.15), rgba(255,165,0,0.1));">
+                                            <div style="width: 100%; aspect-ratio: 1; background: linear-gradient(135deg, #A8E6CF, #3D5A80); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 36px; margin-bottom: 12px;">
+                                                ⛰️
+                                            </div>
+                                            <div style="font-size: 15px; font-weight: 600; color: var(--color-text-primary); text-align: center;">Mountain</div>
+                                        </div>
+
+                                        <!-- Ocean -->
+                                        <div class="glass-card" style="padding: 16px; cursor: pointer; transition: all 0.3s;">
+                                            <div style="width: 100%; aspect-ratio: 1; background: linear-gradient(135deg, #4A90E2, #50C9C3); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 36px; margin-bottom: 12px;">
+                                                🌊
+                                            </div>
+                                            <div style="font-size: 15px; font-weight: 600; color: var(--color-text-primary); text-align: center;">Ocean</div>
+                                        </div>
+
+                                        <!-- Forest -->
+                                        <div class="glass-card" style="padding: 16px; cursor: pointer; transition: all 0.3s;">
+                                            <div style="width: 100%; aspect-ratio: 1; background: linear-gradient(135deg, #2D6A4F, #52B788); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 36px; margin-bottom: 12px;">
+                                                🌲
+                                            </div>
+                                            <div style="font-size: 15px; font-weight: 600; color: var(--color-text-primary); text-align: center;">Forest</div>
+                                        </div>
+
+                                        <!-- City -->
+                                        <div class="glass-card" style="padding: 16px; cursor: pointer; transition: all 0.3s;">
+                                            <div style="width: 100%; aspect-ratio: 1; background: linear-gradient(135deg, #6C757D, #ADB5BD); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 36px; margin-bottom: 12px;">
+                                                🏙️
+                                            </div>
+                                            <div style="font-size: 15px; font-weight: 600; color: var(--color-text-primary); text-align: center;">City</div>
+                                        </div>
+
+                                        <!-- Starry Sky -->
+                                        <div class="glass-card" style="padding: 16px; cursor: pointer; transition: all 0.3s;">
+                                            <div style="width: 100%; aspect-ratio: 1; background: linear-gradient(135deg, #1A1A2E, #16213E); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 36px; margin-bottom: 12px;">
+                                                ✨
+                                            </div>
+                                            <div style="font-size: 15px; font-weight: 600; color: var(--color-text-primary); text-align: center;">Starry Sky</div>
+                                        </div>
+
+                                        <!-- Desert -->
+                                        <div class="glass-card" style="padding: 16px; cursor: pointer; transition: all 0.3s;">
+                                            <div style="width: 100%; aspect-ratio: 1; background: linear-gradient(135deg, #F4A261, #E76F51); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 36px; margin-bottom: 12px;">
+                                                🏜️
+                                            </div>
+                                            <div style="font-size: 15px; font-weight: 600; color: var(--color-text-primary); text-align: center;">Desert</div>
+                                        </div>
+
+                                        <!-- Snow -->
+                                        <div class="glass-card" style="padding: 16px; cursor: pointer; transition: all 0.3s;">
+                                            <div style="width: 100%; aspect-ratio: 1; background: linear-gradient(135deg, #E3F2FD, #90CAF9); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 36px; margin-bottom: 12px;">
+                                                ❄️
+                                            </div>
+                                            <div style="font-size: 15px; font-weight: 600; color: var(--color-text-primary); text-align: center;">Snow</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Floating Create Button - Positioned within phone container -->
+                        <button class="btn-primary" style="position: absolute; bottom: 90px; left: 20px; right: 20px; padding: 18px; font-size: 17px; font-weight: 600; z-index: 98; box-shadow: 0 8px 24px rgba(255, 165, 0, 0.5); pointer-events: auto;">
+                            Create Combination
+                        </button>
+
+                        <!-- Fixed TabBar -->
+                        <div class="tabbar">
+                            <div class="tab-item">
+                                <svg class="icon"><use href="#icon-home"/></svg>
+                                <span>Home</span>
+                            </div>
+                            <div class="tab-item active">
+                                <svg class="icon"><use href="#icon-star"/></svg>
+                                <span>Create</span>
+                            </div>
+                            <div class="tab-item">
+                                <svg class="icon"><use href="#icon-image"/></svg>
+                                <span>Gallery</span>
+                            </div>
+                            <div class="tab-item">
+                                <svg class="icon"><use href="#icon-user"/></svg>
+                                <span>Profile</span>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                name: 'Generation Progress',
+                content: `
+                    <div class="diffuse-bg" style="height: 100%; display: flex; flex-direction: column; padding: 40px;">
+                        <!-- Top Navigation -->
+                        <div style="padding: 20px 0 40px; position: relative; z-index: 2;">
+                            <h2 style="font-size: 20px; font-weight: 700; color: var(--color-text-primary); text-align: center;">AI Generation</h2>
+                        </div>
+
+                        <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; z-index: 2;">
+                            <!-- Progress Circle -->
+                            <div style="width: 160px; height: 160px; margin: 0 auto 40px; position: relative;">
+                                <svg width="160" height="160" style="transform: rotate(-90deg);">
+                                    <circle cx="80" cy="80" r="70" fill="none" stroke="rgba(255,215,0,0.2)" stroke-width="8"/>
+                                    <circle class="progress-circle" cx="80" cy="80" r="70" fill="none" stroke="url(#gradient)" stroke-width="8" stroke-dasharray="440" stroke-linecap="round"/>
+                                    <defs>
+                                        <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" style="stop-color:#FFD700"/>
+                                            <stop offset="100%" style="stop-color:#FFA500"/>
+                                        </linearGradient>
+                                    </defs>
+                                </svg>
+                                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 32px; font-weight: 700; color: var(--color-primary-dark);">60%</div>
+                            </div>
+
+                            <h3 style="font-size: 22px; font-weight: 600; color: var(--color-text-primary); margin-bottom: 12px; text-align: center;">AI is Creating...</h3>
+                            <p style="font-size: 15px; color: var(--color-text-secondary); margin-bottom: 40px; text-align: center;">Estimated 2 minutes remaining</p>
+
+                            <!-- Progress Bar -->
+                            <div style="width: 100%; max-width: 280px; margin: 0 auto 40px; height: 8px; background: rgba(255,215,0,0.2); border-radius: 4px; overflow: hidden;">
+                                <div style="width: 60%; height: 100%; background: linear-gradient(90deg, var(--color-primary), var(--color-secondary)); border-radius: 4px; transition: width 0.3s;"></div>
+                            </div>
+
+                            <!-- Cancel Button -->
+                            <button style="padding: 14px 40px; background: rgba(255,255,255,0.8); backdrop-filter: blur(10px); border: 1px solid rgba(255,215,0,0.3); border-radius: 12px; font-size: 15px; font-weight: 500; color: var(--color-text-secondary); cursor: pointer; transition: all 0.3s; box-shadow: var(--shadow-card);">
+                                Cancel Generation
+                            </button>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                name: 'Gallery Page',
+                content: `
+                    <div class="page-content diffuse-bg">
+                        <!-- Top Navigation -->
+                        <div style="padding: 40px 20px 16px; position: relative; z-index: 2;">
+                            <h2 style="font-size: 24px; font-weight: 700; color: var(--color-text-primary); margin-bottom: 16px;">Gallery</h2>
+
+                            <!-- Tab Switch -->
+                            <div class="tab-switch">
+                                <div class="tab-switch-item active">Others' Works</div>
+                                <div class="tab-switch-item">My Works</div>
+                            </div>
+                        </div>
+
+                        <!-- Image Grid - 2 columns -->
+                        <div style="padding: 0 20px 20px; position: relative; z-index: 2;">
+                            <div class="card-grid">
+                                <div class="image-card">
+                                    <img src="https://images.unsplash.com/photo-1579546929518-9e396f3cc809?w=400" alt="Work 1">
+                                </div>
+                                <div class="image-card">
+                                    <img src="https://images.unsplash.com/photo-1557672172-298e090bd0f1?w=400" alt="Work 2">
+                                </div>
+                                <div class="image-card">
+                                    <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400" alt="Work 3">
+                                </div>
+                                <div class="image-card">
+                                    <img src="https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?w=400" alt="Work 4">
+                                </div>
+                                <div class="image-card">
+                                    <img src="https://images.unsplash.com/photo-1635776062127-d379bfcba9f8?w=400" alt="Work 5">
+                                </div>
+                                <div class="image-card">
+                                    <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=400" alt="Work 6">
+                                </div>
+                                <div class="image-card">
+                                    <img src="https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?w=400" alt="Work 7">
+                                </div>
+                                <div class="image-card">
+                                    <img src="https://images.unsplash.com/photo-1618556450994-a6a128ef0d9d?w=400" alt="Work 8">
+                                </div>
+                                <div class="image-card">
+                                    <img src="https://images.unsplash.com/photo-1618556450991-2f1af64e8191?w=400" alt="Work 9">
+                                </div>
+                                <div class="image-card">
+                                    <img src="https://images.unsplash.com/photo-1547891654-e66ed7ebb968?w=400" alt="Work 10">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TabBar -->
+                    <div class="tabbar">
+                        <div class="tab-item">
+                            <svg class="icon"><use href="#icon-home"/></svg>
+                            <span>Home</span>
+                        </div>
+                        <div class="tab-item">
+                            <svg class="icon"><use href="#icon-star"/></svg>
+                            <span>Create</span>
+                        </div>
+                        <div class="tab-item active">
+                            <svg class="icon"><use href="#icon-image"/></svg>
+                            <span>Gallery</span>
+                        </div>
+                        <div class="tab-item">
+                            <svg class="icon"><use href="#icon-user"/></svg>
+                            <span>Profile</span>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                name: 'Work Detail Page',
+                content: `
+                    <div class="diffuse-bg" style="height: 100%; overflow-y: auto;">
+                        <!-- Top Navigation -->
+                        <div style="padding: 40px 20px 20px; display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 2;">
+                            <svg class="icon" style="color: var(--color-text-primary); cursor: pointer;"><use href="#icon-back"/></svg>
+                            <h2 style="font-size: 18px; font-weight: 600; color: var(--color-text-primary);">Work Detail</h2>
+                            <div style="width: 24px;"></div>
+                        </div>
+
+                        <!-- Large Image Display -->
+                        <div style="padding: 0 20px 24px; position: relative; z-index: 2;">
+                            <div style="border-radius: 20px; overflow: hidden; box-shadow: var(--shadow-3d); height: 420px;">
+                                <img src="https://images.unsplash.com/photo-1579546929518-9e396f3cc809?w=600" style="width: 100%; height: 100%; object-fit: cover; display: block;" alt="Work">
+                            </div>
+                        </div>
+
+                        <!-- Creation Inspiration -->
+                        <div style="padding: 0 20px 20px; position: relative; z-index: 2;">
+                            <div class="glass-card">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                                    <h3 style="font-size: 16px; font-weight: 600; color: var(--color-text-primary);">Inspiration</h3>
+                                    <button style="display: flex; align-items: center; gap: 6px; padding: 8px 16px; background: linear-gradient(135deg, var(--color-primary-light), var(--color-secondary-light)); border: none; border-radius: 12px; font-size: 14px; color: var(--color-text-primary); cursor: pointer; transition: all 0.3s;">
+                                        <svg class="icon" style="width: 16px; height: 16px;"><use href="#icon-copy"/></svg>
+                                        <span>Copy Inspiration</span>
+                                    </button>
+                                </div>
+                                <p style="font-size: 14px; line-height: 1.8; color: var(--color-text-secondary);">
+                                    A dreamy magic castle stands in a mysterious forest, shining with magical light under the starry sky, surrounded by glowing fireflies and magical particles...
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Action Button -->
+                        <div style="padding: 0 20px 40px; position: relative; z-index: 2;">
+                            <button class="btn-primary" style="width: 100%; padding: 16px; font-size: 16px;">
+                                Save Image
+                            </button>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                name: 'Profile Center',
+                content: `
+                    <div class="page-content diffuse-bg">
+                        <!-- User Info Card -->
+                        <div style="padding: 40px 20px 20px; position: relative; z-index: 2;">
+                            <div class="glass-card" style="padding: 24px;">
+                                <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 20px;">
+                                    <div style="width: 70px; height: 70px; border-radius: 50%; background: linear-gradient(135deg, var(--color-primary), var(--color-secondary)); display: flex; align-items: center; justify-content: center; font-size: 28px; color: white; font-weight: bold; box-shadow: var(--shadow-card);">
+                                        U
+                                    </div>
+                                    <div style="flex: 1;">
+                                        <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 6px; color: var(--color-text-primary);">User_12345</h3>
+                                        <p style="font-size: 13px; color: var(--color-text-secondary);">ID: 1234567890</p>
+                                    </div>
+                                </div>
+
+                                <div style="display: flex; gap: 12px;">
+                                    <div style="flex: 1; background: linear-gradient(135deg, rgba(255,215,0,0.3), rgba(255,165,0,0.3)); padding: 16px; border-radius: 16px; text-align: center; box-shadow: var(--shadow-card);">
+                                        <div style="font-size: 24px; font-weight: 700; color: var(--color-text-primary); margin-bottom: 4px;">1,280</div>
+                                        <div style="font-size: 12px; color: var(--color-text-secondary); display: flex; align-items: center; justify-content: center; gap: 4px;">
+                                            <svg class="icon" style="width: 14px; height: 14px;"><use href="#icon-coin"/></svg>
+                                            <span>Coins</span>
+                                        </div>
+                                    </div>
+                                    <div style="flex: 1; background: rgba(255,255,255,0.6); padding: 16px; border-radius: 16px; text-align: center; box-shadow: var(--shadow-card);">
+                                        <div style="font-size: 24px; font-weight: 700; color: var(--color-text-primary); margin-bottom: 4px;">42</div>
+                                        <div style="font-size: 12px; color: var(--color-text-secondary);">Works</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Access -->
+                        <div style="padding: 0 20px 20px; position: relative; z-index: 2;">
+                            <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 16px; color: var(--color-text-primary);">Quick Access</h3>
+                            <div class="card-grid">
+                                <div class="glass-card" style="padding: 20px; text-align: center; cursor: pointer;">
+                                    <div style="width: 50px; height: 50px; margin: 0 auto 12px; background: linear-gradient(135deg, rgba(255,215,0,0.3), rgba(255,165,0,0.3)); border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-card);">
+                                        <svg class="icon" style="color: var(--color-primary-dark);"><use href="#icon-home"/></svg>
+                                    </div>
+                                    <div style="font-size: 14px; font-weight: 500; color: var(--color-text-primary);">Home</div>
+                                </div>
+                                <div class="glass-card" style="padding: 20px; text-align: center; cursor: pointer;">
+                                    <div style="width: 50px; height: 50px; margin: 0 auto 12px; background: linear-gradient(135deg, rgba(255,215,0,0.3), rgba(255,165,0,0.3)); border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-card);">
+                                        <svg class="icon" style="color: var(--color-primary-dark);"><use href="#icon-image"/></svg>
+                                    </div>
+                                    <div style="font-size: 14px; font-weight: 500; color: var(--color-text-primary);">My Gallery</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Function List -->
+                        <div style="padding: 0 20px 20px; position: relative; z-index: 2;">
+                            <div class="glass-card">
+                                <div style="padding: 16px; border-bottom: 1px solid rgba(255,215,0,0.2); display: flex; align-items: center; justify-content: space-between; cursor: pointer; transition: all 0.3s;">
+                                    <div style="display: flex; align-items: center; gap: 12px;">
+                                        <svg class="icon" style="color: var(--color-primary-dark);"><use href="#icon-user"/></svg>
+                                        <span style="font-size: 15px; font-weight: 500; color: var(--color-text-primary);">Edit Profile</span>
+                                    </div>
+                                    <span style="color: var(--color-text-tertiary); font-size: 18px;">›</span>
+                                </div>
+
+                                <div style="padding: 16px; border-bottom: 1px solid rgba(255,215,0,0.2); display: flex; align-items: center; justify-content: space-between; cursor: pointer; transition: all 0.3s;">
+                                    <div style="display: flex; align-items: center; gap: 12px;">
+                                        <svg class="icon" style="color: var(--color-primary-dark);"><use href="#icon-coin"/></svg>
+                                        <span style="font-size: 15px; font-weight: 500; color: var(--color-text-primary);">Buy Coins</span>
+                                    </div>
+                                    <span style="color: var(--color-text-tertiary); font-size: 18px;">›</span>
+                                </div>
+
+                                <div style="padding: 16px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; transition: all 0.3s;">
+                                    <div style="display: flex; align-items: center; gap: 12px;">
+                                        <svg class="icon" style="color: var(--color-primary-dark);"><use href="#icon-settings"/></svg>
+                                        <span style="font-size: 15px; font-weight: 500; color: var(--color-text-primary);">Settings</span>
+                                    </div>
+                                    <span style="color: var(--color-text-tertiary); font-size: 18px;">›</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TabBar -->
+                    <div class="tabbar">
+                        <div class="tab-item">
+                            <svg class="icon"><use href="#icon-home"/></svg>
+                            <span>Home</span>
+                        </div>
+                        <div class="tab-item">
+                            <svg class="icon"><use href="#icon-star"/></svg>
+                            <span>Create</span>
+                        </div>
+                        <div class="tab-item">
+                            <svg class="icon"><use href="#icon-image"/></svg>
+                            <span>Gallery</span>
+                        </div>
+                        <div class="tab-item active">
+                            <svg class="icon"><use href="#icon-user"/></svg>
+                            <span>Profile</span>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                name: 'Edit Profile Page',
+                content: `
+                    <div class="diffuse-bg" style="height: 100%; overflow-y: auto;">
+                        <!-- Top Navigation -->
+                        <div style="padding: 40px 20px 20px; display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 2;">
+                            <div style="display: flex; align-items: center; gap: 16px;">
+                                <svg class="icon" style="color: var(--color-text-primary); cursor: pointer;"><use href="#icon-back"/></svg>
+                                <h2 style="font-size: 18px; font-weight: 700; color: var(--color-text-primary);">Edit Profile</h2>
+                            </div>
+                            <button class="btn-primary" style="padding: 8px 20px; font-size: 14px;">Save</button>
+                        </div>
+
+                        <!-- Avatar Edit -->
+                        <div style="padding: 0 20px 30px; text-align: center; position: relative; z-index: 2;">
+                            <div style="width: 100px; height: 100px; margin: 0 auto 16px; border-radius: 50%; background: linear-gradient(135deg, var(--color-primary), var(--color-secondary)); display: flex; align-items: center; justify-content: center; font-size: 40px; color: white; font-weight: bold; position: relative; cursor: pointer; box-shadow: var(--shadow-3d);">
+                                U
+                                <div style="position: absolute; bottom: 0; right: 0; width: 32px; height: 32px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.2);">
+                                    <svg class="icon" style="width: 18px; height: 18px; color: var(--color-primary-dark);"><use href="#icon-add"/></svg>
+                                </div>
+                            </div>
+                            <p style="font-size: 13px; color: var(--color-text-secondary);">Tap to change avatar</p>
+                        </div>
+
+                        <!-- Form -->
+                        <div style="padding: 0 20px 40px; position: relative; z-index: 2;">
+                            <div class="glass-card">
+                                <div style="margin-bottom: 0;">
+                                    <label style="display: block; font-size: 14px; font-weight: 500; color: var(--color-text-secondary); margin-bottom: 8px;">Nickname</label>
+                                    <input type="text" value="User_12345" class="input-field">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                name: 'Buy Coins Page',
+                content: `
+                    <div class="diffuse-bg" style="height: 100%; overflow-y: auto;">
+                        <!-- Top Navigation -->
+                        <div style="padding: 40px 20px 20px; display: flex; align-items: center; gap: 16px; position: relative; z-index: 2;">
+                            <svg class="icon" style="color: var(--color-text-primary); cursor: pointer;"><use href="#icon-back"/></svg>
+                            <h2 style="font-size: 20px; font-weight: 700; color: var(--color-text-primary);">Buy Coins</h2>
+                        </div>
+
+                        <!-- Current Coins -->
+                        <div style="padding: 0 20px 30px; position: relative; z-index: 2;">
+                            <div class="glass-card" style="padding: 24px; text-align: center; background: linear-gradient(135deg, rgba(255,215,0,0.25), rgba(255,165,0,0.25));">
+                                <div style="font-size: 14px; color: var(--color-text-secondary); margin-bottom: 8px;">Current Coins</div>
+                                <div style="font-size: 48px; font-weight: 700; color: var(--color-primary-dark); display: flex; align-items: center; justify-content: center; gap: 8px;">
+                                    <svg class="icon-lg" style="color: var(--color-primary-dark);"><use href="#icon-coin"/></svg>
+                                    <span>1,280</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Package Selection -->
+                        <div style="padding: 0 20px 20px; position: relative; z-index: 2;">
+                            <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 16px; color: var(--color-text-primary);">Select Package</h3>
+
+                            <div class="glass-card" style="margin-bottom: 12px; padding: 20px; cursor: pointer; border: 2px solid var(--color-primary);">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                    <div style="display: flex; align-items: center; gap: 12px;">
+                                        <svg class="icon" style="color: var(--color-primary-dark); width: 32px; height: 32px;"><use href="#icon-coin"/></svg>
+                                        <div>
+                                            <div style="font-size: 18px; font-weight: 700; color: var(--color-text-primary);">500 Coins</div>
+                                            <div style="font-size: 12px; color: var(--color-text-secondary);">Starter Pack</div>
+                                        </div>
+                                    </div>
+                                    <div style="font-size: 20px; font-weight: 700; color: var(--color-primary-dark);">$6</div>
+                                </div>
+                                <div style="background: linear-gradient(90deg, rgba(255,215,0,0.3), rgba(255,165,0,0.3)); padding: 6px 12px; border-radius: 8px; display: inline-block; font-size: 12px; font-weight: 600; color: var(--color-text-primary);">
+                                    🔥 Limited Offer
+                                </div>
+                            </div>
+
+                            <div class="glass-card" style="margin-bottom: 12px; padding: 20px; cursor: pointer;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div style="display: flex; align-items: center; gap: 12px;">
+                                        <svg class="icon" style="color: var(--color-primary-dark); width: 32px; height: 32px;"><use href="#icon-coin"/></svg>
+                                        <div>
+                                            <div style="font-size: 18px; font-weight: 700; color: var(--color-text-primary);">1,200 Coins</div>
+                                            <div style="font-size: 12px; color: var(--color-text-secondary);">Value Pack</div>
+                                        </div>
+                                    </div>
+                                    <div style="font-size: 20px; font-weight: 700; color: var(--color-text-primary);">$12</div>
+                                </div>
+                            </div>
+
+                            <div class="glass-card" style="margin-bottom: 12px; padding: 20px; cursor: pointer;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                    <div style="display: flex; align-items: center; gap: 12px;">
+                                        <svg class="icon" style="color: var(--color-primary-dark); width: 32px; height: 32px;"><use href="#icon-coin"/></svg>
+                                        <div>
+                                            <div style="font-size: 18px; font-weight: 700; color: var(--color-text-primary);">3,000 Coins</div>
+                                            <div style="font-size: 12px; color: var(--color-text-secondary);">Premium Pack</div>
+                                        </div>
+                                    </div>
+                                    <div style="font-size: 20px; font-weight: 700; color: var(--color-text-primary);">$25</div>
+                                </div>
+                                <div style="background: linear-gradient(90deg, rgba(255,215,0,0.3), rgba(255,165,0,0.3)); padding: 6px 12px; border-radius: 8px; display: inline-block; font-size: 12px; font-weight: 600; color: var(--color-text-primary);">
+                                    🔥 Limited Offer
+                                </div>
+                            </div>
+
+                            <div class="glass-card" style="padding: 20px; cursor: pointer;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div style="display: flex; align-items: center; gap: 12px;">
+                                        <svg class="icon" style="color: var(--color-primary-dark); width: 32px; height: 32px;"><use href="#icon-coin"/></svg>
+                                        <div>
+                                            <div style="font-size: 18px; font-weight: 700; color: var(--color-text-primary);">10,000 Coins</div>
+                                            <div style="font-size: 12px; color: var(--color-text-secondary);">Ultimate Pack</div>
+                                        </div>
+                                    </div>
+                                    <div style="font-size: 20px; font-weight: 700; color: var(--color-text-primary);">$68</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Purchase Button -->
+                        <div style="padding: 0 20px 40px; position: relative; z-index: 2;">
+                            <button class="btn-primary" style="width: 100%; padding: 18px; font-size: 16px;">
+                                Buy Now
+                            </button>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                name: 'Settings Page',
+                content: `
+                    <div class="diffuse-bg" style="height: 100%; overflow-y: auto;">
+                        <!-- Top Navigation -->
+                        <div style="padding: 40px 20px 20px; display: flex; align-items: center; gap: 16px; position: relative; z-index: 2;">
+                            <svg class="icon" style="color: var(--color-text-primary); cursor: pointer;"><use href="#icon-back"/></svg>
+                            <h2 style="font-size: 20px; font-weight: 700; color: var(--color-text-primary);">Settings</h2>
+                        </div>
+
+                        <!-- Settings List -->
+                        <div style="padding: 0 20px 20px; position: relative; z-index: 2;">
+                            <div class="glass-card" style="margin-bottom: 20px;">
+                                <div style="padding: 16px; border-bottom: 1px solid rgba(255,215,0,0.2); display: flex; align-items: center; justify-content: space-between; cursor: pointer;">
+                                    <span style="font-size: 15px; font-weight: 500; color: var(--color-text-primary);">User Agreement</span>
+                                    <span style="color: var(--color-text-tertiary); font-size: 18px;">›</span>
+                                </div>
+
+                                <div style="padding: 16px; display: flex; align-items: center; justify-content: space-between; cursor: pointer;">
+                                    <span style="font-size: 15px; font-weight: 500; color: var(--color-text-primary);">Privacy Policy</span>
+                                    <span style="color: var(--color-text-tertiary); font-size: 18px;">›</span>
+                                </div>
+                            </div>
+
+                            <div class="glass-card">
+                                <div style="padding: 16px; border-bottom: 1px solid rgba(255,215,0,0.2); display: flex; align-items: center; justify-content: space-between; cursor: pointer;">
+                                    <span style="font-size: 15px; font-weight: 500; color: var(--color-error);">Deactivate Account</span>
+                                    <span style="color: var(--color-text-tertiary); font-size: 18px;">›</span>
+                                </div>
+
+                                <div style="padding: 16px; display: flex; align-items: center; justify-content: space-between; cursor: pointer;">
+                                    <span style="font-size: 15px; font-weight: 500; color: var(--color-error);">Delete Account</span>
+                                    <span style="color: var(--color-text-tertiary); font-size: 18px;">›</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+        ];
+
+        // 生成页面
+        const container = document.getElementById('screensContainer');
+        screens.forEach(screen => {
+            const phoneDiv = document.createElement('div');
+            phoneDiv.className = 'phone';
+            phoneDiv.innerHTML = screen.content;
+
+            const wrapper = document.createElement('div');
+            wrapper.style.cssText = 'text-align: center;';
+
+            const title = document.createElement('h3');
+            title.textContent = screen.name;
+            title.style.cssText = 'margin-bottom: 16px; font-size: 18px; color: var(--color-text-primary); font-weight: 600;';
+
+            wrapper.appendChild(title);
+            wrapper.appendChild(phoneDiv);
+            container.appendChild(wrapper);
+        });
+    </script>
+</body>
+</html>
+
